@@ -22,7 +22,7 @@ export = ["dep:png", "dep:gif"]
 [dependencies]
 mc6809-core = "0.3.2"
 zilog_z80 = "1.2.0"
-m68k = "0.17.2"
+m68k = "0.18.3"
 mos6502 = "0.10.1"
 i8051 = "0.25.0"
 arm32_cpu = "0.1.2"
