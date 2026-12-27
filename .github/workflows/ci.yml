@@ -57,7 +57,7 @@ jobs:
             label: linux-x86_64
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-            label: linux-aarch64
+            label: linux-arm64
           - os: macos-latest
             target: aarch64-apple-darwin
             label: macos-arm64
@@ -146,7 +146,7 @@ jobs:
           | system | archive |
           |---|---|
           | Linux x86_64 | `rom2dmd-linux-x86_64.tar.gz` |
-          | Linux aarch64 | `rom2dmd-linux-aarch64.tar.gz` |
+          | Linux arm64 | `rom2dmd-linux-arm64.tar.gz` |
           | Windows x86_64 | `rom2dmd-windows-x86_64.zip` |
           | macOS Apple Silicon, 11 Big Sur or later | `rom2dmd-macos-arm64.tar.gz` |
           | macOS Intel, 10.15 Catalina or later | `rom2dmd-macos-x86_64.tar.gz` |
