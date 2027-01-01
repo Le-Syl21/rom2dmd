@@ -22,6 +22,7 @@ use crate::export::scenes::{self, Scene};
 use crate::export::{Analysis, Geometry, wpc as xwpc};
 use crate::romset::{Family, RomSet};
 use crate::scan::{self, Cfg as ScanCfg};
+use serde_json::json;
 
 pub const USAGE: &str =
     "usage: rom2dmd <rom.zip> <outdir> [--threads n] [--ids a-b,c,...] [--keep-work]";
@@ -127,7 +128,11 @@ pub fn identify(zip: &Path) -> Result<String, String> {
             for k in 0..rs.roms.len() {
                 rs.rom(k)?;
             }
-            "no addresses needed".into()
+            match rs.main_region() {
+                Some(Ok(_)) => "no addresses needed; main board ROMs found".into(),
+                Some(Err(e)) => format!("no addresses needed; main board ROMs not usable ({e})"),
+                None => "no addresses needed".into(),
+            }
         }
         Family::Gts3 => {
             rs.rom(0)?;
@@ -186,6 +191,7 @@ pub fn analyse(rs: &RomSet, o: &Opts) -> Result<(Analysis, String), String> {
     );
     match rs.family {
         Family::Wpc(g) => wpc(rs, g, o),
+        Family::De16 | Family::De32 | Family::De64 | Family::Ws32 => de(rs, o),
         _ => {
             let (scenes, opts, note) = board_scenes(rs, o)?;
             log::info!("{}: analysing", rs.set);
@@ -241,12 +247,25 @@ fn ids_or(o: &Opts, default: impl Iterator<Item = u32>) -> Vec<u32> {
     o.ids.clone().unwrap_or_else(|| default.collect())
 }
 
-/// The boards whose scans record finished pictures: scenes, export options and a note.
-fn board_scenes(rs: &RomSet, o: &Opts) -> Result<(Vec<Scene>, scenes::Opts, String), String> {
-    let lin = |w, h, n| scenes::Opts {
-        geometry: Geometry::linear(w, h, n),
-        blend: false,
-    };
+/// First id of the scenes that are not a scene id of the display board: the power-on screen
+/// (1000), the attract mode as the whole machine plays it (1001), then the pages the main
+/// board sends with arguments (from 1002).
+pub const EXTRA_ID: u32 = 1000;
+const ATTRACT_ID: u32 = EXTRA_ID + 1;
+const PAGE_ID: u32 = EXTRA_ID + 2;
+/// Seconds of attract mode run on the whole machine to see its scene sequence repeat, and
+/// seconds run at most while new pages keep coming after that (a game may show another
+/// variant of a page at each round).
+const ATTRACT_CYCLE_S: f64 = 1200.0;
+const ATTRACT_MAX_S: f64 = 2400.0;
+
+/// Data East, Sega and Whitestar display boards: every scene id, the board's power-on screen
+/// and, when the zip holds the main board's ROMs too (Data East and Sega), what running the
+/// whole machine through its attract mode tells: what the main board does to the display
+/// board before its first scene (replayed before each scene here as well, so that none is
+/// drawn over the boot picture or the board's test patterns) and the pages it sends with
+/// arguments (text, numbers), which no scene id alone shows.
+fn de(rs: &RomSet, o: &Opts) -> Result<(Analysis, String), String> {
     let sc = |boot_s: f64, pre: &str, packet: &str, gap: Option<u64>| ScanCfg {
         boot_s,
         pre: pre.into(),
@@ -255,7 +274,8 @@ fn board_scenes(rs: &RomSet, o: &Opts) -> Result<(Vec<Scene>, scenes::Opts, Stri
         bootrec: false,
         cap_s: 30.0,
     };
-    Ok(match rs.family {
+    use crate::demain::Display;
+    match rs.family {
         Family::De32 | Family::Ws32 => {
             let mut rom = Vec::new();
             for k in 0..rs.roms.len() {
@@ -269,38 +289,249 @@ fn board_scenes(rs: &RomSet, o: &Opts) -> Result<(Vec<Scene>, scenes::Opts, Stri
             };
             // a Whitestar board ignores commands for ~5 s after reset
             let c = sc(if ws { 7.0 } else { 3.0 }, "", "2,9b,{id}", Some(400));
-            let ids = ids_or(o, 0..=255);
-            let p = progress(&rs.set, ids.len());
-            let s = scan::scan_par(
-                || crate::de32::Board::new(rom.clone(), fc),
-                &ids,
-                &c,
-                o.threads,
-                &p,
-            );
-            (s, lin(128, 32, 4), "scenes: packet 02 9b id\n".into())
+            let make = || crate::de32::Board::new(rom.clone(), fc);
+            de_run(rs, o, make, Display::De32, c, (128, 32), 0x9b)
         }
         Family::De16 => {
             let rom = rs.rom(0)?.to_vec();
+            // found by hand, for the sets run without their main board: the board wants a
+            // first byte and 3 s before it listens, then the screen is cleared
             let c = sc(1.0, "0,w3000,1,1a,w500", "2,1b,{id}", None);
-            let ids = ids_or(o, 0..=255);
-            let p = progress(&rs.set, ids.len());
-            let s = scan::scan_par(
-                || crate::de16::Board::new(rom.clone()),
-                &ids,
-                &c,
-                o.threads,
-                &p,
-            );
-            (s, lin(128, 16, 4), "scenes: packet 02 1b id\n".into())
+            let make = || crate::de16::Board::new(rom.clone());
+            de_run(rs, o, make, Display::De16, c, (128, 16), 0x1b)
         }
-        Family::De64 => {
+        _ => {
             let (r0, r3) = (rs.rom(0)?, rs.rom(1)?);
             let c = sc(3.0, "", "2,9b,{id}", None);
-            let ids = ids_or(o, 0..=255);
-            let p = progress(&rs.set, ids.len());
-            let s = scan::scan_par(|| crate::de64::Board::new(r0, r3), &ids, &c, o.threads, &p);
-            (s, lin(192, 64, 4), "scenes: packet 02 9b id\n".into())
+            let make = || crate::de64::Board::new(r0, r3);
+            de_run(rs, o, make, Display::De64, c, (192, 64), 0x9b)
+        }
+    }
+}
+
+/// The scan of one Data East family (see `de`): `c` plays a scene id, `cmd` is the board's
+/// scene command.
+fn de_run<B: scan::Dmd>(
+    rs: &RomSet,
+    o: &Opts,
+    make: impl Fn() -> B + Sync,
+    display: crate::demain::Display,
+    mut c: ScanCfg,
+    size: (usize, usize),
+    cmd: u8,
+) -> Result<(Analysis, String), String> {
+    use crate::demain;
+    let mut note = format!(
+        "rom2dmd {} set {} family {}\nscenes: packet 02 {cmd:02x} id\n",
+        env!("CARGO_PKG_VERSION"),
+        rs.set,
+        rs.family.name()
+    );
+    let region = match rs.main_region() {
+        Some(Ok(region)) => Some(region),
+        Some(Err(e)) => {
+            log::warn!("{}: main board not run: {e}", rs.set);
+            note.push_str(&format!("main board: not run ({e})\n"));
+            None
+        }
+        None => {
+            note.push_str("main board: not run (its ROMs are not in the zip or not listed)\n");
+            None
+        }
+    };
+    // how the game prepares the screen is known a few seconds after power-on
+    let boot_s = c.boot_s;
+    // the scenes start as the game starts them, not from a state found by hand
+    let mut as_game = false;
+    if let Some(r) = &region {
+        let mut m = demain::Machine::new(r.clone(), display, make());
+        let gap = c.gap.unwrap_or(B::CLOCK_HZ * 9 / 10_000);
+        let byte_ms = gap as f64 * 1000.0 / B::CLOCK_HZ as f64;
+        if let Some(pre) = demain::prelude(&mut m, cmd, 120.0, byte_ms) {
+            // the board goes through what the machine puts it through from power-on to its
+            // first scene, then gets 0.3 s to finish clearing the screen
+            c.boot_s = 0.0;
+            c.pre = pre + ",w300";
+            as_game = true;
+            note.push_str(
+                "before each scene: what the main board sends from power-on to its first scene, \
+                 pages left out\n",
+            );
+        }
+    }
+    let ids: Vec<u32> = ids_or(o, 0..=255)
+        .into_iter()
+        .filter(|&id| id < EXTRA_ID)
+        .collect();
+    let total = AtomicUsize::new(ids.len() + 1 + usize::from(region.is_some()));
+    let done = AtomicUsize::new(0);
+    let p = |s: &Scene| {
+        let n = done.fetch_add(1, Ordering::Relaxed) + 1;
+        let of = total.load(Ordering::Relaxed);
+        log::info!("{}: id {} {} ({n}/{of})", rs.set, s.id, s.kind);
+    };
+    // the attract mode runs on the whole machine while the scene ids are scanned
+    let (mut scenes, attract) = std::thread::scope(|sc| {
+        let run = region.map(|r| {
+            let make = &make;
+            sc.spawn(move || {
+                log::info!("{}: running the attract mode on the whole machine", rs.set);
+                let mut m = demain::Machine::new(r, display, make());
+                demain::attract(&mut m, cmd, ATTRACT_CYCLE_S, ATTRACT_MAX_S)
+            })
+        });
+        let scenes = scan::scan_par(&make, &ids, &c, o.threads, &p);
+        (scenes, run.and_then(|h| h.join().ok()))
+    });
+    if let Some(a) = &attract {
+        let list = |v: &[demain::Packet]| {
+            let h: Vec<String> = v.iter().map(demain::Packet::hex).collect();
+            if h.is_empty() {
+                "none".to_string()
+            } else {
+                h.join(" / ")
+            }
+        };
+        note.push_str(&format!(
+            "main board: attract mode run for {:.0} s ({}); screen preparation: {}; \
+             scene ids sent: {}; pages with arguments: {}\n",
+            a.seconds,
+            match (a.end, a.cycle_ms) {
+                (demain::End::Settled, Some((_, len))) => format!(
+                    "cycle of {:.0} s, run until two rounds brought nothing new",
+                    len as f64 / 1000.0
+                ),
+                (demain::End::Limit, Some((_, len))) => format!(
+                    "cycle of {:.0} s, time limit reached with new pages still coming",
+                    len as f64 / 1000.0
+                ),
+                (demain::End::Silent, _) if a.ids.is_empty() => "no scene sent".into(),
+                (demain::End::Silent, _) => "the main board went silent".into(),
+                _ => "no cycle seen, time limit reached".into(),
+            },
+            list(&a.prelude),
+            a.ids.len(),
+            a.pages.len()
+        ));
+    }
+    let want = |id: u32| o.ids.as_ref().is_none_or(|v| v.contains(&id));
+    let pages: Vec<(u32, &demain::Page)> = attract
+        .iter()
+        .flat_map(|a| a.pages.iter())
+        .enumerate()
+        .map(|(k, p)| (PAGE_ID + k as u32, p))
+        .filter(|(id, _)| want(*id))
+        .collect();
+    total.fetch_add(pages.len(), Ordering::Relaxed);
+    let secs = |ms: u64| json!((ms as f64 / 100.0).round() / 10.0);
+    for s in &mut scenes {
+        let sent = attract
+            .iter()
+            .flat_map(|a| a.ids.iter())
+            .find(|q| q.bytes.get(1).copied().map(u32::from) == Some(s.id));
+        if let Some(q) = sent {
+            s.extra.insert("attract_s".into(), secs(q.at_ms));
+        }
+    }
+    // each page alone, prepared and recorded like a scene id
+    scenes.extend(crate::export::par_map_threads(
+        &pages,
+        o.threads,
+        |&(id, q)| {
+            let mut pc = c.clone();
+            pc.packet = q.tokens();
+            let mut s = scan::scan_one(make(), id, &pc).0;
+            s.extra.insert("from".into(), json!("main board"));
+            s.extra.insert("packet".into(), json!(q.hex()));
+            if let Some(t) = q.text() {
+                s.extra.insert("text".into(), json!(t));
+            }
+            s.extra.insert("attract_s".into(), secs(q.at_ms));
+            p(&s);
+            s
+        },
+    ));
+    // the game's own clearing left nothing on screen when a scene starts: no resting picture
+    // to look for
+    let cleared = as_game
+        && scenes
+            .iter()
+            .all(|s| s.frames.first().is_none_or(|f| f.1.iter().all(|&v| v == 0)));
+    let mut opts = scenes::Opts {
+        geometry: Geometry::linear(size.0, size.1, 4),
+        blend: false,
+        rest: !cleared,
+    };
+    log::info!("{}: analysing", rs.set);
+    let mut an = scenes::analyse(&scenes, &opts);
+    if want(EXTRA_ID) {
+        // what the board shows by itself from power-on, before the main board speaks
+        let bc = ScanCfg {
+            boot_s: 0.0,
+            pre: String::new(),
+            packet: String::new(),
+            gap: c.gap,
+            bootrec: true,
+            cap_s: boot_s + 5.0,
+        };
+        let mut s = scan::scan_one(make(), EXTRA_ID, &bc).0;
+        s.extra.insert("from".into(), json!("power-on"));
+        p(&s);
+        opts.rest = false;
+        opts.geometry = an.geometry.clone();
+        an.items.extend(scenes::analyse(&[s], &opts).items);
+    }
+    let played = |a: &&demain::Attract| !a.ids.is_empty() && !a.frames.is_empty();
+    if let Some(a) = attract.as_ref().filter(played).filter(|_| want(ATTRACT_ID)) {
+        // the attract mode in order, with what only shows between two scenes (a scene
+        // scrolling the one before it off the screen)
+        let mut s = Scene {
+            id: ATTRACT_ID,
+            kind: "cap".into(),
+            frames: a.frames.clone(),
+            extra: Default::default(),
+        };
+        s.extra.insert("from".into(), json!("attract mode"));
+        p(&s);
+        opts.rest = false;
+        opts.geometry = an.geometry.clone();
+        let mut items = scenes::analyse(&[s], &opts).items;
+        // the cycle is known from the scene sequence; times count from the first picture
+        if let (Some(it), Some((from, len))) = (items.first_mut(), a.cycle_ms)
+            && !it.frames.is_empty()
+        {
+            let t0 = a.frames.iter().find(|f| f.1.iter().any(|&v| v != 0));
+            let from = from.saturating_sub(t0.map_or(0, |f| f.0)) as f64 / 1000.0;
+            it.rec.insert("verdict".into(), json!("loop"));
+            it.rec
+                .insert("cycle_from_s".into(), json!((from * 100.0).round() / 100.0));
+            it.rec.insert("cycle_s".into(), json!(len as f64 / 1000.0));
+        }
+        an.items.extend(items);
+    }
+    an.items
+        .sort_by_key(|it| it.rec.get("id").and_then(serde_json::Value::as_u64));
+    Ok((an, note))
+}
+
+/// The boards whose scans record finished pictures: scenes, export options and a note.
+fn board_scenes(rs: &RomSet, o: &Opts) -> Result<(Vec<Scene>, scenes::Opts, String), String> {
+    let lin = |w, h, n| scenes::Opts {
+        geometry: Geometry::linear(w, h, n),
+        blend: false,
+        rest: true,
+    };
+    let sc = |boot_s: f64, pre: &str, packet: &str, gap: Option<u64>| ScanCfg {
+        boot_s,
+        pre: pre.into(),
+        packet: packet.into(),
+        gap,
+        bootrec: false,
+        cap_s: 30.0,
+    };
+    Ok(match rs.family {
+        Family::De16 | Family::De32 | Family::De64 | Family::Ws32 => {
+            return Err("Data East scans go through `de`".into());
         }
         Family::Gts3 => {
             let (dsp, main) = (rs.rom(0)?.to_vec(), rs.rom(1)?);
@@ -438,6 +669,7 @@ fn capcom(rs: &RomSet, o: &Opts) -> Result<(Vec<Scene>, scenes::Opts, String), S
         scenes::Opts {
             geometry: g,
             blend: false,
+            rest: true,
         },
         format!(
             "scenes: DM_ADD functions; DM_ADD {:08x} {:?}\n",
@@ -465,6 +697,7 @@ fn sam(rs: &RomSet, o: &Opts) -> Result<(Vec<Scene>, scenes::Opts, String), Stri
         scenes::Opts {
             geometry: Geometry::linear(128, 32, 16),
             blend: false,
+            rest: true,
         },
         format!("scenes: display effects 1..{}; {p:x?}\n", p.n),
     ))

@@ -208,6 +208,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf6e97d26f51fa4d2f8b19cf9bcfe62f6f6e32cd6cc8bfcde1fe5710fa36ed98"
 
 [[package]]
+name = "mc6801-core"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a09200a5a503bfde1b416557dd6972c76331684b07570da2313ec35256d4a031"
+
+[[package]]
 name = "mc6809-core"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -319,6 +325,7 @@ dependencies = [
  "i8051",
  "log",
  "m68k",
+ "mc6801-core",
  "mc6809-core",
  "mos6502",
  "png",

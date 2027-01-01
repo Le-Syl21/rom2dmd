@@ -85,14 +85,56 @@ There is one folder per effect (`effect_NNN`, WPC) or scene (`scene_NNN`, the ot
 
 `scan.txt` records how the scan ran: the addresses found and the verdicts of each pass.
 
+### Data East and Sega: what the main board adds
+
+On these machines the display board holds the scenes, and the main board asks for them by
+number. Some pages exist nowhere as a numbered scene: the main board sends them with their
+text or their numbers (ROM version, replay score, high scores, the operator's message).
+When the zip also holds the main board's ROMs, rom2dmd runs the whole machine (main board
+and display board, factory-new memory, every switch open) from power-on through its attract
+mode and adds, numbered from 1000:
+
+- `scene_1000`: the display board's own power-on screen (`"from": "power-on"`).
+- `scene_1001`: the attract mode as the machine plays it, from power-on to the end of its
+  first round (`"from": "attract mode"`; `cycle_from_s` and `cycle_s` when the sequence of
+  scenes was seen repeating), or its first 20 minutes when no cycle was seen in that time.
+  It also holds what only shows between two scenes, such as a scene scrolling the one
+  before it off the screen. It is left out when the game sends no scene at all.
+- `scene_1002` and up: each page the main board composes, played alone
+  (`"from": "main board"`, `packet`: the bytes sent, `text`: the text they carry,
+  `attract_s`: when the attract mode first shows it).
+
+A scene id the attract mode uses has `attract_s` too. Before each scene the scan puts the
+display board through what the main board does to it from power-on to the game's first
+scene (resets, commands and their timing; the pages sent on the way are left out), so a
+scene starts as it does in the machine: not over the power-on picture, not over the
+board's test patterns.
+
+Many games change a page at each round of their attract mode (the next name of the
+credits, the next line of a message). The machine is therefore run on after its first
+round, until two rounds have brought nothing new, for 40 minutes of its own time at most
+(a few minutes here). `scan.txt` says how the run ended and what it found (length of a
+round, number of scene ids and pages).
+
+What this does not give:
+
+- The pages of a game in play (score, bonus, match): they are filled in with live values.
+- Pages that depend on the state of the machine are those of a machine with no ball and no
+  credit (a page may say so).
+- A page with a random sparkle has one draw of it in the export; the machine shows another
+  each time.
+- The Whitestar main board is not emulated: those sets get their scene ids and the
+  power-on screen only.
+
 ## Supported families
 
 | Family | Board emulated | What is found in the ROM |
 | --- | --- | --- |
 | Williams WPC (DMD, Fliptronic, DCS, Security, WPC-95) | CPU board (6809) | effect starter, task creator/free, protect and bypass points, priority and skip bytes |
-| Data East 128x32, Sega/Stern Whitestar 128x32 | display board (6809) | nothing (scene = packet `02 9b id`) |
-| Data East 128x16 | display board (Z80) | nothing (scene = packet `02 1b id`) |
-| Sega 192x64 | display board (68000) | nothing (scene = packet `02 9b id`) |
+| Data East 128x32 | display board (6809), and the main board (6808) for the attract mode | nothing (scene = packet `02 9b id`) |
+| Sega/Stern Whitestar 128x32 | display board (6809) | nothing (scene = packet `02 9b id`) |
+| Data East 128x16 | display board (Z80), and the main board (6808) for the attract mode | nothing (scene = packet `02 1b id`) |
+| Sega 192x64 | display board (68000), and the main board (6808) for the attract mode | nothing (scene = packet `02 9b id`) |
 | Gottlieb System 3 | display board (65C02) | start-sequence key (byte sum of the main CPU ROM) |
 | Alvin G. PCA020A / PCA020 | display board (8031) | command-byte routine and main loop return |
 | Capcom | main board (68306) | display manager (DM_ADD), running-scene test, scenes (DM_ADD call sites) |
@@ -123,7 +165,9 @@ and no extracted frames. The tests read ROM sets from `$ROM2DMD_ROMS` (default
 The per-family scanners are still available on their own for investigation. See
 `cli/src/main.rs` for the list. Examples: `wpc-scan`, `wpc-probe`, `wpc-export`, `sam-probe`,
 `sam-deff`, `cap-probe`, `cap-scan`, `de32-scan`, `de16-scan`, `de64-scan`, `gts3-scan`,
-`alvg-scan` and `scene-export`.
+`alvg-scan` and `scene-export`. For the Data East and Sega main board: `demain-log` (what it
+sends to the display board), `demain-dump` (the pictures of the whole machine) and
+`demain-trace` (compares its CPU with a trace written by a PinMAME built to log one).
 
 ## Building
 

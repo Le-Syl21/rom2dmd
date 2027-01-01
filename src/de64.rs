@@ -214,4 +214,15 @@ impl crate::scan::Dmd for Board {
     fn set_on_frame(&mut self, f: crate::scan::FrameSink) {
         self.on_frame = Some(f);
     }
+
+    fn status(&self) -> u8 {
+        self.bus.status
+    }
+
+    fn reset(&mut self) {
+        // a command interrupt from before the reset is dropped with it
+        self.bus.irq1 = false;
+        self.bus.irq2 = false;
+        self.cpu.reset(&mut self.bus);
+    }
 }

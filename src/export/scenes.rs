@@ -49,6 +49,10 @@ pub struct Opts {
     pub geometry: Geometry,
     /// Gottlieb combiner clean-up (see the module documentation).
     pub blend: bool,
+    /// The scenes were played over a resting screen (the board's boot picture), to find and
+    /// drop. False when the screen was cleared first, as the game does: a scene then owns
+    /// every picture from its first one.
+    pub rest: bool,
 }
 
 type Pic<'a> = (f64, &'a [u8]);
@@ -86,7 +90,7 @@ pub fn analyse(scenes: &[Scene], o: &Opts) -> Analysis {
     }
     let mut rest: Option<&[u8]> = None;
     let mut best = 0;
-    for (p, n) in &firsts {
+    for (p, n) in firsts.iter().filter(|_| o.rest) {
         if *n > best {
             (rest, best) = (Some(*p), *n);
         }
@@ -527,6 +531,7 @@ mod tests {
         let o = Opts {
             geometry: Geometry::linear(128, 32, 4),
             blend: false,
+            rest: true,
         };
         let a = analyse(&scenes, &o);
         let s = a.summary();
@@ -551,6 +556,7 @@ mod tests {
         let o = Opts {
             geometry: Geometry::linear(128, 32, 4),
             blend: false,
+            rest: true,
         };
         let a = analyse(&scenes, &o);
         let s = a.summary();
@@ -592,6 +598,7 @@ mod tests {
         let o = Opts {
             geometry: Geometry::linear(128, 32, 4),
             blend: false,
+            rest: true,
         };
         let s = analyse(&scenes, &o).summary();
         assert_eq!(s.counts.get("none"), Some(&6));
@@ -633,6 +640,7 @@ mod tests {
         let o = Opts {
             geometry: Geometry::linear(128, 32, 4),
             blend: false,
+            rest: true,
         };
         let s = analyse(&scenes, &o).summary();
         assert_eq!(s.counts.get("none"), Some(&12));
@@ -673,6 +681,7 @@ mod tests {
         let o = Opts {
             geometry: Geometry::linear(128, 32, 4),
             blend: false,
+            rest: true,
         };
         let a = analyse(&scenes, &o);
         assert_eq!(a.summary().counts.get("end"), Some(&6));

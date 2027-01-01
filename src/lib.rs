@@ -42,6 +42,7 @@ pub mod de16;
 pub mod de32;
 #[doc(hidden)]
 pub mod de64;
+pub mod demain;
 #[doc(hidden)]
 pub mod export;
 #[doc(hidden)]

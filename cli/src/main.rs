@@ -1,7 +1,7 @@
 //! `rom2dmd`: the command line of the rom2dmd library (the extraction with the file export),
 //! plus the debug subcommands used while bringing up each board.
 
-use rom2dmd::{alvg, auto, capcom, de16, de32, de64, export, gts3, sam, scan, wpc};
+use rom2dmd::{alvg, auto, capcom, de16, de32, de64, demain, export, gts3, sam, scan, wpc};
 
 use std::cell::RefCell;
 use std::io::Write;
@@ -63,6 +63,7 @@ fn scene_export_cli(args: &[String]) -> Result<(), String> {
     let mut o = export::scenes::Opts {
         geometry: export::Geometry::linear(w, h, 4),
         blend: false,
+        rest: true,
     };
     let mut it = args[5..].iter();
     while let Some(a) = it.next() {
@@ -680,6 +681,124 @@ fn main() {
                 &args[7],
             );
         }
+        // demain-dump <rom.zip> <seconds> <out.txt>: Data East / Sega whole machine from power-on;
+        // writes the pictures as a PinMAME-style text dump
+        Some("demain-dump") => {
+            let rs = rom2dmd::romset::open(std::path::Path::new(&args[2])).expect("zip");
+            let secs: f64 = args[3].parse().expect("seconds");
+            let region = rs.main_region().expect("main board ROMs").expect("region");
+            let (rec, w) = match rs.family {
+                rom2dmd::romset::Family::De64 => {
+                    let b = de64::Board::new(rs.rom(0).unwrap(), rs.rom(1).unwrap());
+                    (
+                        demain::record(
+                            &mut demain::Machine::new(region, demain::Display::De64, b),
+                            secs,
+                        ),
+                        192,
+                    )
+                }
+                rom2dmd::romset::Family::De32 => {
+                    let b = de32::Board::new(de32_rom(&rs), de32::CYCLES_PER_FRAME_DE);
+                    (
+                        demain::record(
+                            &mut demain::Machine::new(region, demain::Display::De32, b),
+                            secs,
+                        ),
+                        128,
+                    )
+                }
+                rom2dmd::romset::Family::De16 => {
+                    let b = de16::Board::new(rs.rom(0).unwrap().to_vec());
+                    (
+                        demain::record(
+                            &mut demain::Machine::new(region, demain::Display::De16, b),
+                            secs,
+                        ),
+                        128,
+                    )
+                }
+                f => panic!("{}: not a Data East / Sega set", f.name()),
+            };
+            use std::io::Write;
+            let mut o = std::io::BufWriter::new(std::fs::File::create(&args[4]).expect("out"));
+            for (t, f) in &rec.frames {
+                writeln!(o, "0x{t:08x}").unwrap();
+                for row in f.chunks(w) {
+                    let line: String = row
+                        .iter()
+                        .map(|&v| char::from_digit(v as u32, 16).unwrap_or('?'))
+                        .collect();
+                    writeln!(o, "{line}").unwrap();
+                }
+                writeln!(o).unwrap();
+            }
+            println!(
+                "{} pictures, {} bytes sent",
+                rec.frames.len(),
+                rec.sent.len()
+            );
+        }
+        // demain-log <rom.zip> <seconds>: Data East / Sega whole machine from power-on; prints what
+        // the main board sends to the display board (`<seconds> cmd|reset <byte>`)
+        Some("demain-log") => {
+            let rs = rom2dmd::romset::open(std::path::Path::new(&args[2])).expect("zip");
+            let secs: f64 = args[3].parse().expect("seconds");
+            let region = rs.main_region().expect("main board ROMs").expect("region");
+            match rs.family {
+                rom2dmd::romset::Family::De64 => {
+                    let b = de64::Board::new(rs.rom(0).unwrap(), rs.rom(1).unwrap());
+                    demain_log(demain::Machine::new(region, demain::Display::De64, b), secs)
+                }
+                rom2dmd::romset::Family::De32 => {
+                    let b = de32::Board::new(de32_rom(&rs), de32::CYCLES_PER_FRAME_DE);
+                    demain_log(demain::Machine::new(region, demain::Display::De32, b), secs)
+                }
+                rom2dmd::romset::Family::De16 => {
+                    let b = de16::Board::new(rs.rom(0).unwrap().to_vec());
+                    demain_log(demain::Machine::new(region, demain::Display::De16, b), secs)
+                }
+                f => panic!("{}: not a Data East / Sega set", f.name()),
+            }
+        }
+        // demain-trace <rom.zip> <trace.bin> [instructions]: Data East / Sega whole machine against
+        // a PinMAME trace of the main CPU (10 bytes per instruction: PC, A, B, X, S, CC, 0)
+        Some("demain-trace") => {
+            let rs = rom2dmd::romset::open(std::path::Path::new(&args[2])).expect("zip");
+            let trace = std::fs::read(&args[3]).expect("trace");
+            let max = args
+                .get(4)
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(usize::MAX);
+            let region = rs.main_region().expect("main board ROMs").expect("region");
+            match rs.family {
+                rom2dmd::romset::Family::De64 => {
+                    let b = de64::Board::new(rs.rom(0).unwrap(), rs.rom(1).unwrap());
+                    demain_trace(
+                        demain::Machine::new(region, demain::Display::De64, b),
+                        &trace,
+                        max,
+                    )
+                }
+                rom2dmd::romset::Family::De32 => {
+                    let b = de32::Board::new(de32_rom(&rs), de32::CYCLES_PER_FRAME_DE);
+                    demain_trace(
+                        demain::Machine::new(region, demain::Display::De32, b),
+                        &trace,
+                        max,
+                    )
+                }
+                rom2dmd::romset::Family::De16 => {
+                    let b = de16::Board::new(rs.rom(0).unwrap().to_vec());
+                    demain_trace(
+                        demain::Machine::new(region, demain::Display::De16, b),
+                        &trace,
+                        max,
+                    )
+                }
+                f => panic!("{}: not a Data East / Sega set", f.name()),
+            }
+        }
         // gts3-scan <dsprom.bin> <first> <last> <cap secs> <outdir>: Gottlieb System 3 board (see
         // scan.rs); COMBINER=a|b|5 picks PinMAME's frame combiner
         Some("gts3-scan") => {
@@ -804,4 +923,98 @@ fn main() {
             std::process::exit(2);
         }
     }
+}
+
+/// Step the machine along a PinMAME trace of the main CPU and report where they part.
+fn demain_trace<B: scan::Dmd>(mut m: demain::Machine<B>, trace: &[u8], max: usize) {
+    let n = (trace.len() / 10).min(max);
+    let irq_vec = u16::from_be_bytes([m.bus.peek_at(0xfff8), m.bus.peek_at(0xfff9)]);
+    let mut k = 0;
+    let mut last: Vec<String> = Vec::new();
+    // PinMAME keeps the two unused condition code bits as data (0 at reset, copied by TAP,
+    // read back by TPA) where the chip reads them as 1: follow it, to compare register A
+    let (mut hi, mut his) = (0u8, Vec::new());
+    while k < n {
+        let r = *m.cpu.registers();
+        let op = m.bus.peek_at(r.pc);
+        let cyc = m.cycles();
+        m.step();
+        let a = *m.cpu.registers();
+        // an interrupt entry is not an instruction: the trace has none for it
+        if a.pc == irq_vec && a.s == r.s.wrapping_sub(7) && op != 0x3f {
+            last.push(format!("          irq at cycle {cyc}"));
+            his.push(hi);
+            continue;
+        }
+        match op {
+            0x06 => hi = r.a & 0xc0,
+            0x07 => m.cpu.registers_mut().a = (a.a & 0x3f) | hi,
+            0x3f => his.push(hi),
+            0x3b => hi = his.pop().unwrap_or(hi),
+            _ => {}
+        }
+        let t = &trace[k * 10..k * 10 + 10];
+        let ours = [
+            (r.pc >> 8) as u8,
+            r.pc as u8,
+            r.a,
+            r.b,
+            (r.x >> 8) as u8,
+            r.x as u8,
+            (r.s >> 8) as u8,
+            r.s as u8,
+            r.cc.to_byte(),
+        ];
+        let line = format!(
+            "{k:8} cyc {cyc:9} pc {:04x} op {op:02x} a {:02x} b {:02x} x {:04x} s {:04x} cc {:02x}",
+            r.pc, r.a, r.b, r.x, r.s, ours[8]
+        );
+        // the two unused condition code bits read as 1 in PinMAME
+        let same = ours[..8] == t[..8] && (ours[8] | 0xc0) == (t[8] | 0xc0);
+        if !same {
+            for l in last.iter().rev().take(12).rev() {
+                println!("{l}");
+            }
+            println!("{line}   <- ours (switch column {})", m.bus.switch_column());
+            println!(
+                "{k:8}               pc {:02x}{:02x}       a {:02x} b {:02x} x {:02x}{:02x} s {:02x}{:02x} cc {:02x}   <- PinMAME",
+                t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8]
+            );
+            return;
+        }
+        last.push(line);
+        if last.len() > 64 {
+            last.drain(..32);
+        }
+        k += 1;
+        // PinMAME runs the instruction after TAP, CLI and SEI in the same go: not traced
+        if matches!(op, 0x06 | 0x0e | 0x0f) {
+            m.step();
+        }
+    }
+    println!(
+        "{n} instructions identical ({} main CPU cycles)",
+        m.cycles()
+    );
+}
+
+/// Run the machine and print what the main board sends to the display board.
+fn demain_log<B: scan::Dmd>(mut m: demain::Machine<B>, secs: f64) {
+    m.run((secs * demain::CLOCK_HZ as f64) as u64);
+    for (t, e) in &m.sent {
+        let t = *t as f64 / demain::CLOCK_HZ as f64;
+        match e {
+            demain::ToDisplay::Byte(b) => println!("{t:.6} cmd {b:02x}"),
+            demain::ToDisplay::Reset => println!("{t:.6} reset 00"),
+        }
+    }
+}
+
+/// The display ROMs of a 128x32 set, one after the other.
+fn de32_rom(rs: &rom2dmd::romset::RomSet) -> Vec<u8> {
+    let mut rom = Vec::new();
+    for k in 0..rs.roms.len() {
+        rom.extend_from_slice(rs.rom(k).expect("display ROM"));
+    }
+    rom
 }

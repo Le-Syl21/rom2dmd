@@ -162,7 +162,8 @@ python3 coverage.py WORK EXPORT dump.txt --missing missing.png
 `-dmd_dump_dir`, which is also the format of rom2dmd's own `<set>.txt`). A picture is
 coloured only when the game shows exactly a picture of the file. rom2dmd plays each scene
 alone, and a running game also composes pages that no scene holds: the high scores, the
-credits, the replay value, messages written by the main board.
+credits, the replay value, messages written by the main board (rom2dmd finds those of the
+attract mode by itself on some families, see the end of this step).
 
 ```
 python3 adddump.py EXPORT dump.txt
@@ -181,6 +182,15 @@ Measured on Baywatch, in attract mode, with a dump recorded through libpinmame:
 What is still missing after that is one page, a title drawn over a random pattern, which
 never comes back the same. No game was played for this measure: the pages of a game in
 progress hold scores and will mostly not be found (see [Limits](#limits)).
+
+Those figures were measured with the export of rom2dmd 0.2.0. Since then, for the Data East
+and Sega sets whose zip also holds the main board's ROMs, rom2dmd runs the attract mode
+itself and exports its pages (`scene_1000` and up, see the
+[README](../README.md#data-east-and-sega-what-the-main-board-adds)). On the same Baywatch
+dump (five and a half minutes), the pictures of the new export alone are 97.6 % of the time
+on screen, against 49.7 % before; the rest is the random pattern again. The dump step stays
+useful for the other families and for what a game in progress shows. The colour file of
+this guide was made before that change and was not made again.
 
 ## Cost
 

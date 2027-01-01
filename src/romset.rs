@@ -75,6 +75,8 @@ pub struct SetInfo {
     pub set: String,
     pub family: Family,
     pub roms: Vec<String>,
+    /// Main board ROMs (Data East / Sega): PinMAME's layout name and the files.
+    pub main: Option<(String, Vec<String>)>,
 }
 
 fn table() -> Vec<SetInfo> {
@@ -83,10 +85,15 @@ fn table() -> Vec<SetInfo> {
         .filter_map(|l| {
             let mut f = l.split('\t');
             let (set, fam, roms) = (f.next()?, f.next()?, f.next()?);
+            let main = f
+                .next()
+                .and_then(|m| m.split_once(':'))
+                .map(|(l, n)| (l.to_string(), n.split(',').map(str::to_lowercase).collect()));
             Some(SetInfo {
                 set: set.to_string(),
                 family: Family::parse(fam)?,
                 roms: roms.split(',').map(str::to_lowercase).collect(),
+                main,
             })
         })
         .collect()
@@ -106,6 +113,8 @@ pub struct RomSet {
     pub family: Family,
     /// The display scan's ROM files, in the table's order (empty when found by content).
     pub roms: Vec<String>,
+    /// Main board ROMs (Data East / Sega): PinMAME's layout name and the files.
+    pub main: Option<(String, Vec<String>)>,
     /// Every file: (name, contents).
     pub files: Vec<(String, Vec<u8>)>,
 }
@@ -118,6 +127,17 @@ impl RomSet {
             .find(|(n, _)| n.eq_ignore_ascii_case(name))
             .map(|(_, d)| d.as_slice())
             .ok_or_else(|| format!("{}: ROM file {name} missing from the zip", self.set))
+    }
+
+    /// The 64 KiB the main CPU addresses (Data East / Sega): `None` when the set table has
+    /// no main board ROMs for this set or the zip lacks them.
+    pub fn main_region(&self) -> Option<Result<Vec<u8>, String>> {
+        let (layout, names) = self.main.as_ref()?;
+        let files: Vec<&[u8]> = names.iter().filter_map(|n| self.file(n).ok()).collect();
+        if files.len() != names.len() {
+            return None;
+        }
+        Some(crate::demain::region(layout, &files).map_err(|e| format!("{}: {e}", self.set)))
     }
 
     /// The `k`-th ROM file of the table entry.
@@ -208,6 +228,7 @@ fn identify_files(
             },
             family: i.family,
             roms: i.roms,
+            main: i.main,
             files,
         });
     }
@@ -225,6 +246,7 @@ fn identify_files(
             set: stem,
             family: Family::Sam,
             roms: vec![n.to_lowercase()],
+            main: None,
             files,
         });
     }
@@ -236,6 +258,7 @@ fn identify_files(
             set: stem,
             family: Family::Wpc(crate::wpc::Generation::Dmd),
             roms: vec![n.to_lowercase()],
+            main: None,
             files,
         });
     }
@@ -257,6 +280,9 @@ mod tests {
         let t2 = lookup("t2_l8").expect("t2");
         assert_eq!(t2.family, Family::Wpc(crate::wpc::Generation::Dmd));
         assert_eq!(lookup("lah_112").map(|i| i.family), Some(Family::De32));
+        let bay = lookup("baywatch").expect("baywatch");
+        assert_eq!(bay.main, Some(("x0".into(), vec!["baycpua.400".into()])));
+        assert_eq!(lookup("gldneye").and_then(|i| i.main), None);
         assert_eq!(lookup("gldneye").map(|i| i.family), Some(Family::Ws32));
         let sf2 = lookup("sfight2").expect("sf2");
         assert_eq!((sf2.family, sf2.roms.len()), (Family::Gts3, 2));

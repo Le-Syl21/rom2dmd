@@ -124,7 +124,9 @@ pub fn write(an: &Analysis, outdir: &Path) -> Result<Summary, String> {
         let cyc = cycle(&it.rec);
         let end = cyc.map_or(f64::INFINITY, |(a, c)| a + c);
         write_gif(&dir.join("anim.gif"), g, &window(&it.frames, 0.0, end))?;
-        if let Some((a, c)) = cyc {
+        // the attract mode is one long cycle: `anim.gif` already is it, after the power-on
+        let attract = it.rec.get("from").and_then(Value::as_str) == Some("attract mode");
+        if let Some((a, c)) = cyc.filter(|_| !attract) {
             write_gif(&dir.join("loop.gif"), g, &window(&it.frames, a, a + c))?;
         }
         if !it.eye.is_empty() {

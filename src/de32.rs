@@ -252,4 +252,14 @@ impl crate::scan::Dmd for Board {
     fn set_on_frame(&mut self, mut f: crate::scan::FrameSink) {
         self.on_frame = Some(Box::new(move |t, px| f(t, px)));
     }
+    fn status(&self) -> u8 {
+        self.bus.status
+    }
+    fn reset(&mut self) {
+        self.bus.ram_bank = 0;
+        self.bus.rom_bank = 0;
+        self.irq_pending = false;
+        self.cpu.set_irq(false);
+        self.cpu.reset(&mut self.bus);
+    }
 }

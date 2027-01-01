@@ -1,5 +1,5 @@
-# PinMAME set	family	ROM files (generated from PinMAME's driver ROM macros: names only)
-aar_101	de32	asdspu12.bin,asdspu14.bin
+# PinMAME set	family	ROM files	main board ROMs, Data East / Sega: layout:files (generated from PinMAME's driver ROM macros: names only)
+aar_101	de32	asdspu12.bin,asdspu14.bin	x0:as512cpu.bin
 abv105	cap	u1l_v15.bin,u1h_v15.bin,u2l_v10.bin,u2h_v10.bin
 abv106	cap	u1l_v16.bin,u1h_v16.bin,u2l_v10.bin,u2h_v10.bin
 abv106r	cap	u1l_v16i.bin,u1h_v16i.bin,u2l_v10.bin,u2h_v10.bin
@@ -65,20 +65,20 @@ avs_170c	sam	avs_170c.bin
 avs_170h	sam	avs_170h.bin
 avs_170hc	sam	avs_170hc.bin
 barbwire	gts3	dsprom.bin,gprom.bin
-batmanf	de64	bfdrom0a.401,bfdrom3a.401
-batmanf1	de64	bmfrom0.100,bmfrom3.100
-batmanf2	de64	bmfrom0.200,bmfrom3.200
-batmanf3	de64	bmfrom0a.300,bmfrom3a.300
-batmanf5	de64	BMF-DISPLAY0.500,BMF-DISPLAY3.500
-batmanf501	de64	BMF-DISPLAY0.500,BMF-DISPLAY3.500
-bay_401	de64	bayrom0a.400,bayrom3a.400
-bay_402	de64	bayrom0a.400,bayrom3a.400
-bay_d300	de64	bayrom0a.300,bayrom3a.300
-bay_d400	de64	bayrom0a.400,bayrom3a.400
-bay_e400	de64	bayrom0a.400,bayrom3a.400
-bay_f201	de64	bayrom0f.200,bayrom3f.200
-bay_g300	de64	Baywatch_DispG_ROM0_3.00.BIN,Baywatch_DispG_ROM3_3.00.BIN
-baywatch	de64	bayrom0a.400,bayrom3a.400
+batmanf	de64	bfdrom0a.401,bfdrom3a.401	x0:batnova.401
+batmanf1	de64	bmfrom0.100,bmfrom3.100	x0:batcpua.102
+batmanf2	de64	bmfrom0.200,bmfrom3.200	x0:batcpua.202
+batmanf3	de64	bmfrom0a.300,bmfrom3a.300	x0:batcpua.302
+batmanf5	de64	BMF-DISPLAY0.500,BMF-DISPLAY3.500	x0:BMF-CPU.500
+batmanf501	de64	BMF-DISPLAY0.500,BMF-DISPLAY3.500	x0:BMF-CPU.501
+bay_401	de64	bayrom0a.400,bayrom3a.400	x0:baycpua.401
+bay_402	de64	bayrom0a.400,bayrom3a.400	x0:baycpua.402
+bay_d300	de64	bayrom0a.300,bayrom3a.300	x0:baycpud.300
+bay_d400	de64	bayrom0a.400,bayrom3a.400	x0:baycpud.400
+bay_e400	de64	bayrom0a.400,bayrom3a.400	x0:baycpue.400
+bay_f201	de64	bayrom0f.200,bayrom3f.200	x0:baycpuf.201
+bay_g300	de64	Baywatch_DispG_ROM0_3.00.BIN,Baywatch_DispG_ROM3_3.00.BIN	x0:Baywatch_CPUG_C5_3.00.BIN
+baywatch	de64	bayrom0a.400,bayrom3a.400	x0:baycpua.400
 bbb108	cap	u1l_b18.bin,u1h_b18.bin,u2l_b17.bin,u2h_b17.bin
 bbb109	cap	u1l_b19.bin,u1h_b19.bin,u2l_b17.bin,u2h_b17.bin
 bbh_140	sam	bbh_140.bin
@@ -96,23 +96,23 @@ bdk_290	sam	bdk_290.bin
 bdk_294	sam	bdk_294.bin
 bdk_300	sam	bdk_300.bin
 bighurt	gts3	dsprom.bin,gprom.bin
-bmf_at	de64	bfdrom0g.401,bfdrom3g.401
-bmf_be	de64	bfdrom0f.401,bfdrom3f.401
-bmf_ch	de64	bfdrom0g.401,bfdrom3g.401
-bmf_cn	de64	bfdrom0a.401,bfdrom3a.401
-bmf_de	de64	bfdrom0g.401,bfdrom3g.401
-bmf_fr	de64	bfdrom0f.401,bfdrom3f.401
-bmf_it	de64	bfdrom0i.401,bfdrom3i.401
-bmf_it2	de64	bmf_dmd0i.bin,bmf_dmd3i.bin
-bmf_it3	de64	bmf_dmd0i.bin,bmf_dmd3i.bin
-bmf_jp	de64	bfdrom0a.401,bfdrom3a.401
-bmf_nl	de64	bfdrom0f.401,bfdrom3f.401
-bmf_nl302	de64	bfdrom0f.401,bfdrom3f.401
-bmf_no	de64	bfdrom0a.401,bfdrom3a.401
-bmf_sp	de64	bfdrom0l.401,bfdrom3l.401
-bmf_sv	de64	bfdrom0a.401,bfdrom3a.401
-bmf_time	de64	bfdrom0t.401,bfdrom3t.401
-bmf_uk	de64	bfdrom0a.401,bfdrom3a.401
+bmf_at	de64	bfdrom0g.401,bfdrom3g.401	x0:batnovh.401
+bmf_be	de64	bfdrom0f.401,bfdrom3f.401	x0:batnovb.401
+bmf_ch	de64	bfdrom0g.401,bfdrom3g.401	x0:batnovs.401
+bmf_cn	de64	bfdrom0a.401,bfdrom3a.401	x0:batnovc.401
+bmf_de	de64	bfdrom0g.401,bfdrom3g.401	x0:batnovg.401
+bmf_fr	de64	bfdrom0f.401,bfdrom3f.401	x0:batnovf.401
+bmf_it	de64	bfdrom0i.401,bfdrom3i.401	x0:batnovi.401
+bmf_it2	de64	bmf_dmd0i.bin,bmf_dmd3i.bin	x0:bmcpu_italy.c5
+bmf_it3	de64	bmf_dmd0i.bin,bmf_dmd3i.bin	x0:bmcpu_italy.c5
+bmf_jp	de64	bfdrom0a.401,bfdrom3a.401	x0:batnovj.401
+bmf_nl	de64	bfdrom0f.401,bfdrom3f.401	x0:batnovd.401
+bmf_nl302	de64	bfdrom0f.401,bfdrom3f.401	x0:batman_3.02_Dutch.bin
+bmf_no	de64	bfdrom0a.401,bfdrom3a.401	x0:batnovn.401
+bmf_sp	de64	bfdrom0l.401,bfdrom3l.401	x0:batnova.401
+bmf_sv	de64	bfdrom0a.401,bfdrom3a.401	x0:batnovt.401
+bmf_time	de64	bfdrom0t.401,bfdrom3t.401	x0:batnova.401
+bmf_uk	de64	bfdrom0a.401,bfdrom3a.401	x0:batnove.401
 br_d1	wpc:flip	u6-d1.rom
 br_d3	wpc:flip	u6-d3.rom
 br_d4	wpc:flip	brose_d4.rom
@@ -127,11 +127,11 @@ bsv100r	cap	u1l_v10i.bin,u1h_v10i.bin
 bsv102	cap	u1l_v12.bin,u1h_v12.bin
 bsv102r	cap	u1l_v12i.bin,u1h_v12i.bin
 bsv103	cap	u1l_v13.bin,u1h_v13.bin
-btmn_101	de16	batdsp.102
-btmn_103	de16	batdsp.102
-btmn_106	de16	batdsp.102
-btmn_f13	de16	bat_dspf.103
-btmn_g13	de16	bat_dspg.104
+btmn_101	de16	batdsp.102	88:batcpub5.101,batcpuc5.101
+btmn_103	de16	batdsp.102	48:batcpub5.103,batcpuc5.103
+btmn_106	de16	batdsp.102	48:b5_a106.128,c5_a106.256
+btmn_f13	de16	bat_dspf.103	48:batcpub5.103,batccpuf.103
+btmn_g13	de16	bat_dspg.104	48:batcpub5.103,batccpug.103
 cc_10	wpc:wpc95	cc_g11.1_0
 cc_104	wpc:wpc95	cc_g11.104
 cc_12	wpc:wpc95	cc_g11.1_2
@@ -145,7 +145,7 @@ cftbl_l3	wpc:flip	cftbl_l3.u6
 cftbl_l4	wpc:flip	creat_l4.rom
 cftbl_l4c	wpc:flip	Creature From The Black Lagoon U6 game ROM rev L-4 patch eccc.rom
 cftbl_p3	wpc:flip	cftbl_p3.u6
-ckpt_a17	de16	chkpntds.512
+ckpt_a17	de16	chkpntds.512	48:chkpntb5.107,chkpntc5.107
 congo_11	wpc:wpc95	cong1_10.rom
 congo_13	wpc:wpc95	cong1_30.rom
 congo_20	wpc:wpc95	cong2_00.rom
@@ -171,7 +171,7 @@ csi_200	sam	csi_200a.bin
 csi_210	sam	csi_210a.bin
 csi_230	sam	csi_230a.bin
 csi_240	sam	csi_240a.bin
-ctcheese	de64	ctcdsp0.bin,ctcdsp3.bin
+ctcheese	de64	ctcdsp0.bin,ctcdsp3.bin	x0:ctcc5.bin
 ctchzdlx	ws32	ctcdxdsp.100
 cueball	gts3	dsprom.bin,gprom.bin
 cueball1	gts3	dsprom0.bin,gprom.bin
@@ -242,9 +242,9 @@ fg_400ag	sam	fg_400ag.bin
 fg_700af	sam	fg_700af.bin
 fg_700al	sam	fg_700al.bin
 fg_800al	sam	fg_800al.bin
-frankst	de64	frdspr0a.103,frdspr3a.103
-frankstg	de64	frdspr0g.101,frdspr3g.101
-franksti	de64	FrankDispRom0_I1.03,FrankDispRom3_I1.03
+frankst	de64	frdspr0a.103,frdspr3a.103	x0:franka.103
+frankstg	de64	frdspr0g.101,frdspr3g.101	x0:franka.103
+franksti	de64	FrankDispRom0_I1.03,FrankDispRom3_I1.03	x0:franka.103
 freddy	gts3	dsprom.bin,gprom.bin
 freddy4	gts3	dsprom.bin,gprom4.bin
 fs_dx2	wpc:wpcs	flin_dx2.rom
@@ -278,9 +278,9 @@ gi_l8	wpc:dmd	Gilligans_L8_U6.bin
 gi_l9	wpc:dmd	gilli_l9.rom
 gladiatr	gts3	dsprom.bin,gprom.bin
 gldneye	ws32	bondispa.400
-gnr_300	de32	gnrdispa.300
-gnr_300d	de32	gnrdispd.300
-gnr_300f	de32	gnrdispf.300
+gnr_300	de32	gnrdispa.300	x0:gnrcpua.300
+gnr_300d	de32	gnrdispd.300	x0:gnrcpud.300
+gnr_300f	de32	gnrdispf.300	x0:gnrcpuf.300
 godz_090	ws32	gzdspa.090
 godz_100	ws32	gzdspa.100
 godzilla	ws32	gzdspa.200
@@ -336,15 +336,15 @@ hirol_gr	ws32	hrcdispg.201
 hirol_it	ws32	hrcdispi.300
 hirolcas	ws32	hrcdispa.300
 hirolcat	ws32	hrcdspt3.300
-hook_400	de16	hook_dspl_4.00.bin
-hook_401	de16	hokdspa.401
-hook_401p	de16	hokdspa.401
-hook_404	de16	hokdspa.401
-hook_408	de16	hokdspa.401
-hook_500	de16	hokdspa.500
-hook_501	de16	hokdspa.500
-hook_e406	de16	hokdspa.401
-hook_f401	de16	Hook_Display_F401.bin
+hook_400	de16	hook_dspl_4.00.bin	x0:hokcpua.401
+hook_401	de16	hokdspa.401	x0:hokcpua.401
+hook_401p	de16	hokdspa.401	x0:hokcpua.401
+hook_404	de16	hokdspa.401	x0:hokcpua.404
+hook_408	de16	hokdspa.401	x0:hokcpua.408
+hook_500	de16	hokdspa.500	x0:hokcpua.500
+hook_501	de16	hokdspa.500	x0:hokcpua.501
+hook_e406	de16	hokdspa.401	x0:hokcpue.406
+hook_f401	de16	Hook_Display_F401.bin	x0:hokcpua.401
 hurr_d2	wpc:flip	hurcnd_2.rom
 hurr_d2bs	wpc:flip	hurcnl_2_bs_ng.rom
 hurr_l2	wpc:flip	hurcnl_2.rom
@@ -422,26 +422,26 @@ jm_12b	wpc:wpcs	john1_2b.rom
 jm_12r	wpc:wpcs	john1_2r.rom
 jplstw20	ws32	jp2dspa.201
 jplstw22	ws32	jp2dspa.201
-jupk_305	de32	jpdspa.400
-jupk_307	de32	jpdspa.400
-jupk_501	de32	jpdspa.501
-jupk_513	de32	jpdspa.510
-jupk_600	de32	jpdspa.600
-jupk_g51	de32	jpdspg.501
+jupk_305	de32	jpdspa.400	x0:jpcpua3.05.bin
+jupk_307	de32	jpdspa.400	x0:jpcpua.307
+jupk_501	de32	jpdspa.501	x0:jpcpua.501
+jupk_513	de32	jpdspa.510	x0:jpcpua.513
+jupk_600	de32	jpdspa.600	x0:jpcpua.600
+jupk_g51	de32	jpdspg.501	x0:jpcpua.501
 jy_03	wpc:wpc95	jy_cpu.0_3
 jy_11	wpc:wpc95	jy_g11.1_1
 jy_12	wpc:wpc95	jy_g11.1_2
 jy_12c	wpc:wpc95	Junk Yard G11 game ROM rev 12 patch 41d7.rom
 kpb105	cap	u1hu1l.bin,u2hu2l.bin
-lah_107	de32	lahdispa.104
-lah_110	de32	lahdispa.106
-lah_112	de32	lahdispa.106
-lah_113	de32	lahdispa.106
-lah_c106	de32	lahdispa.104
-lah_f104	de32	lahdispf.101
-lah_l104	de32	lahdispl.102
-lah_l108	de32	lahdispl.104
-lah_l108_105	de32	lahdispl.105
+lah_107	de32	lahdispa.104	x0:lahcpua.107
+lah_110	de32	lahdispa.106	x0:lahcpua.110
+lah_112	de32	lahdispa.106	x0:lahcpua.112
+lah_113	de32	lahdispa.106	x0:lahcpua.113
+lah_c106	de32	lahdispa.104	x0:lahcpuc.106
+lah_f104	de32	lahdispf.101	x0:lahcpua.104
+lah_l104	de32	lahdispl.102	x0:lahcpua.104
+lah_l108	de32	lahdispl.104	x0:lahcpua.108
+lah_l108_105	de32	lahdispl.105	x0:lahcpua.108
 lostspc	ws32	lisdspa.102
 lostspc1	ws32	lisdspa.101
 lostspcf	ws32	lis_f-102.bin
@@ -492,27 +492,27 @@ lotr_sp6	ws32	lotrdspl.600
 lotr_sp7	ws32	lotrdspl.700
 lotr_sp8	ws32	lotrdspl.800
 lotr_sp9	ws32	lotrdspl.900
-lw3_200	de32	lw3dsp1.204,lw3dsp0.204
-lw3_203	de32	lw3dsp1.204,lw3dsp0.204
-lw3_205	de32	lw3dsp1.205,lw3dsp0.205
-lw3_207	de32	lw3drom1.a26,lw3drom0.a26
-lw3_208	de32	lw3drom1.a26,lw3drom0.a26
-lw3_208p	de32	lw3drom1.a26,lw3drom0.a26
-lw3_300	de32	lw3drom1.300,lw3drom0.300
-lw3_301	de32	lw3drom1.300,lw3drom0.300
-lw3_e204	de32	lw3dsp1a.202,lw3dsp0a.202
+lw3_200	de32	lw3dsp1.204,lw3dsp0.204	x0:lw3cpu.200
+lw3_203	de32	lw3dsp1.204,lw3dsp0.204	x0:lw3cpuu.203
+lw3_205	de32	lw3dsp1.205,lw3dsp0.205	x0:lw3gc5.205
+lw3_207	de32	lw3drom1.a26,lw3drom0.a26	x0:lw3gc5.207
+lw3_208	de32	lw3drom1.a26,lw3drom0.a26	x0:lw3cpuu.208
+lw3_208p	de32	lw3drom1.a26,lw3drom0.a26	x0:lw3cpuu.208
+lw3_300	de32	lw3drom1.300,lw3drom0.300	x0:LW3CPUU.300
+lw3_301	de32	lw3drom1.300,lw3drom0.300	x0:LW3CPUU.301
+lw3_e204	de32	lw3dsp1a.202,lw3dsp0a.202	x0:lw3cpue.204
 mac_zois	gts3	dsprommz.bin,gprom.bin
-mav_100	de64	mavdsp0.100,mavdsp3.100
-mav_200	de64	mavdisp0.200,mavdisp3.200
-mav_400	de64	mavdisp0.400,mavdisp3.400
-mav_401	de64	mavdsar0.401,mavdsar3.401
-mav_402	de64	mavdisp0.402,mavdisp3.402
-mav_404g	de64	mav_rom0.bin,mav_rom3.bin
+mav_100	de64	mavdsp0.100,mavdsp3.100	x0:mavcpu.100
+mav_200	de64	mavdisp0.200,mavdisp3.200	x0:mavcpua.200
+mav_400	de64	mavdisp0.400,mavdisp3.400	x0:mavgc5.400
+mav_401	de64	mavdsar0.401,mavdsar3.401	x0:mavcpua.404
+mav_402	de64	mavdisp0.402,mavdisp3.402	x0:mavcpua.404
+mav_404g	de64	mav_rom0.bin,mav_rom3.bin	x0:mav_C5_404.bin
 mb_05	wpc:wpc95	mb_g11.0_5
 mb_10	wpc:wpc95	mb_g11.1_0
 mb_106	wpc:wpc95	mb_1_06.bin
 mb_106b	wpc:wpc95	mb_106b.bin
-mj_130	de32	MJdsp0.bin
+mj_130	de32	MJdsp0.bin	x0:MJcpuc5.bin
 mm_05	wpc:wpc95	g11-050.rom
 mm_10	wpc:wpc95	mm_g11.1_0
 mm_109	wpc:wpc95	mm_1_09.bin
@@ -682,11 +682,11 @@ pz_f5	wpc:flip	pzonef_5.rom
 pz_l1	wpc:dmd	u6-l1.rom
 pz_l2	wpc:dmd	pz_u6.l2
 pz_l3	wpc:dmd	pzonel_3.rom
-rab_103	de32	rabdspsp.103
-rab_103it	de32	Rocky-Bull_1.03_Italian_Disp-rom0.bin
-rab_110be	de32	rbdspa.130
-rab_130	de32	rbdspa.130
-rab_320	de32	rbdspa.300
+rab_103	de32	rabdspsp.103	x0:rabcpu.103
+rab_103it	de32	Rocky-Bull_1.03_Italian_Disp-rom0.bin	x0:rabcpu.103
+rab_110be	de32	rbdspa.130	x0:Rocky-Bull_1.10_Belgium-C5.bin
+rab_130	de32	rbdspa.130	x0:rabcpua.130
+rab_320	de32	rbdspa.300	x0:rabcpua.320
 rct400	ws32	rctdsp-a.400
 rct400f	ws32	rctdsp-f.400
 rct400g	ws32	rctdsp-g.400
@@ -943,17 +943,17 @@ sttng_p8	wpc:dcs	sttng_p8.u6
 sttng_x7	wpc:dcs	trek_x7.rom
 sttng_x8	wpc:dcs	trek_x8.rom
 sttng_x9	wpc:dcs	trek_x9.rom
-stwr_101	de32	stardisp_u14.102,stardisp_u12.102
-stwr_102	de32	sw4mrom.a15
-stwr_103	de32	sw4mrom.a15
-stwr_104	de32	sw4mrom.a15
-stwr_106	de32	sw4mrom.a15
-stwr_107	de32	sw4mrom.a15
-stwr_107s	de32	sw4mrom.s15
-stwr_a046	de32	swrom1.a046,swrom0.a046
-stwr_a14	de32	swrom1.a14,swrom0.a14
-stwr_e12	de32	sw4mrom.a15
-stwr_g11	de32	swdsp_g.102
+stwr_101	de32	stardisp_u14.102,stardisp_u12.102	x0:starcpu.101
+stwr_102	de32	sw4mrom.a15	x0:starcpua.102
+stwr_103	de32	sw4mrom.a15	x0:starcpua.103
+stwr_104	de32	sw4mrom.a15	x0:starcpua.104
+stwr_106	de32	sw4mrom.a15	x0:starcpua.106
+stwr_107	de32	sw4mrom.a15	x0:starcpua.107
+stwr_107s	de32	sw4mrom.s15	x0:starcpua.107
+stwr_a046	de32	swrom1.a046,swrom0.a046	x0:starcpua.103
+stwr_a14	de32	swrom1.a14,swrom0.a14	x0:starcpua.103
+stwr_e12	de32	sw4mrom.a15	x0:starcpue.102
+stwr_g11	de32	swdsp_g.102	x0:starcpug.101
 swtril30	ws32	swsedspa.300
 swtril41	ws32	swsedspa.400
 swtril43	ws32	swsedspa.400
@@ -1040,19 +1040,19 @@ tf_180	sam	tf_180.bin
 tf_180h	sam	tf_180h.bin
 tfdmd_l3	wpc:dmd	u6_l3.rom
 tfs_12	wpc:wpcs	u6_12.rom
-tftc_104	de32	tftcdspl.103
-tftc_200	de32	tftcdot.a20
-tftc_300	de32	tftcdspa.300
-tftc_302	de32	tftcdspa.301
-tftc_303	de32	tftcdspa.301
-tftc_400	de32	tftcdspa.400
+tftc_104	de32	tftcdspl.103	x0:tftccpua.104
+tftc_200	de32	tftcdot.a20	x0:tftcgc5.a20
+tftc_300	de32	tftcdspa.300	x0:tftccpua.300
+tftc_302	de32	tftcdspa.301	x0:tftccpua.302
+tftc_303	de32	tftcdspa.301	x0:tftccpua.303
+tftc_400	de32	tftcdspa.400	x0:tftccpua.400
 titanic	ws32	titadspa.101
-tmnt_101	de16	tmntdspa.103
-tmnt_103	de16	tmntdsp.104
-tmnt_104	de16	tmntdsp.104
-tmnt_104g	de16	tmntdsp.104
-tmnt_200	de16	tmntdsp.200
-tmnt_a07	de16	tmntdsp16.491
+tmnt_101	de16	tmntdspa.103	48:tmntb5a.101,tmntc5a.101
+tmnt_103	de16	tmntdsp.104	48:tmntb5.103,tmntc5.103
+tmnt_104	de16	tmntdsp.104	48:tmntb5a.104,tmntc5a.104
+tmnt_104g	de16	tmntdsp.104	48:tmntb5a.104,tmntc5g.104
+tmnt_200	de16	tmntdsp.200	48:tmntb5a.200,tmntc5a.200
+tmnt_a07	de16	tmntdsp16.491	48:tmntb5a.007,tmntc5a.007
 tom_06	wpc:wpcs	u6-06a.rom
 tom_061	wpc:wpcs	u6-061.rom
 tom_101f	wpc:wpcs	tom1.01f
@@ -1065,26 +1065,26 @@ tom_13c	wpc:wpcs	Theatre Of Magic U6 game ROM rev 13x patch f0f8.rom
 tom_13f	wpc:wpcs	tom1_3f.rom
 tom_14h	wpc:wpcs	1_40h.u6
 tom_14hb	wpc:wpcs	1_40hb.u6
-tomy_102	de32	tommydva.300
-tomy_102be	de32	tommydvb.102
-tomy_201d	de32	Tommy_2.00_display.bin
-tomy_301g	de32	tom_3.00_german_display_rom0.bin
-tomy_400	de32	tommydva.400
-tomy_500	de32	tommydva.500
-tomy_h30	de32	tommydva.300
+tomy_102	de32	tommydva.300	x0:tomcpua.102
+tomy_102be	de32	tommydvb.102	x0:tomcpub.102
+tomy_201d	de32	Tommy_2.00_display.bin	x0:Tommy_2.01_Dutch_cpu.bin
+tomy_301g	de32	tom_3.00_german_display_rom0.bin	x0:tom_3.00_german_cpu_c5.bin
+tomy_400	de32	tommydva.400	x0:tomcpua.400
+tomy_500	de32	tommydva.500	x0:tomcpua.500
+tomy_h30	de32	tommydva.300	x0:tomcpuh.300
 totan_04	wpc:wpc95	an_g11.0_4
 totan_12	wpc:wpc95	arab1_2.rom
 totan_13	wpc:wpc95	arab1_3.rom
 totan_14	wpc:wpc95	an_g11.1_4
 totan_15c	wpc:wpc95	an_g11.15c
-trek_110	de16	trekdsp.106
-trek_117	de16	trekdspa.109
-trek_11a	de16	trekadsp.bin
-trek_120	de16	trekdsp.106
-trek_200	de16	trekdspa.109
-trek_201	de16	trekdspa.109
-trek_300	de16	trekdspa.300
-trek_301	de16	trekdspa.300
+trek_110	de16	trekdsp.106	x0:trekcpu.110
+trek_117	de16	trekdspa.109	x0:trekcpu.117
+trek_11a	de16	trekadsp.bin	x0:trekcpu.110
+trek_120	de16	trekdsp.106	x0:trekcpu.120
+trek_200	de16	trekdspa.109	x0:trekcpuu.200
+trek_201	de16	trekdspa.109	x0:trekcpuu.201
+trek_300	de16	trekdspa.300	x0:trekcpuu.300
+trek_301	de16	trekdspa.300	x0:trekcpuu.301
 trn_100h	sam	trn_100h.bin
 trn_110	sam	trn_110.bin
 trn_110h	sam	trn_110h.bin
@@ -1305,9 +1305,9 @@ ww_lh6c	wpc:flip	ww_lh6c.rom
 ww_p6	wpc:flip	ww_p6.u6
 ww_p8	wpc:flip	ww_p8.u6
 ww_p9	wpc:flip	ww_p9.u6
-wwfr_103	de32	wfdisp0.400
-wwfr_103f	de32	wwfdspf.101
-wwfr_106	de32	wwfdispa.102
+wwfr_103	de32	wfdisp0.400	x0:wfcpuc5.512
+wwfr_103f	de32	wwfdspf.101	x0:wwfcpuf.103
+wwfr_106	de32	wwfdispa.102	x0:wwfcpua.106
 xfiles	ws32	xfildspa.300
 xfiles2	ws32	xfildspa.201
 xfiles20	ws32	xfildspa.200

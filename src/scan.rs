@@ -5,7 +5,7 @@
 //!
 //! Subcommand env: BOOT (s, default 3), PRE (init tokens sent before recording), PACKET
 //! (default `2,1b,{id}`), GAP (CPU cycles after each byte), BOOTREC (keep the boot frames).
-//! Tokens: hex bytes, `{id}`, `wNNN` = wait NNN ms.
+//! Tokens: hex bytes, `{id}`, `wNNN` = wait NNN ms, `r` = the main board resets the board.
 
 use std::cell::RefCell;
 use std::io::Write;
@@ -32,6 +32,12 @@ pub trait Dmd {
     fn wants_arg(&self) -> bool {
         false
     }
+    /// The status the board presents to the main CPU (boards run with their main board).
+    fn status(&self) -> u8 {
+        0
+    }
+    /// The main CPU pulses the board's reset line.
+    fn reset(&mut self) {}
 }
 
 /// How one scene is played.
@@ -70,10 +76,11 @@ impl Cfg {
     }
 }
 
-/// Check a token list: hex bytes, `{id}` or `wNNN`.
+/// Check a token list: hex bytes, `{id}`, `wNNN` or `r`.
 pub fn check_tokens(tokens: &str) -> Result<(), String> {
     for x in tokens.split(',').filter(|x| !x.is_empty()) {
         let ok = x == "{id}"
+            || x == "r"
             || x.strip_prefix('w')
                 .is_some_and(|ms| ms.parse::<u64>().is_ok())
             || u8::from_str_radix(x, 16).is_ok();
@@ -91,6 +98,10 @@ fn send_tokens<B: Dmd>(b: &mut B, tokens: &str, id: u32, gap: u64) -> u8 {
     for x in tokens.split(',').filter(|x| !x.is_empty()) {
         if let Some(ms) = x.strip_prefix('w') {
             b.run(ms.parse::<u64>().unwrap_or(0) * B::CLOCK_HZ / 1000);
+            continue;
+        }
+        if x == "r" {
+            b.reset();
             continue;
         }
         let byte = if x == "{id}" {
