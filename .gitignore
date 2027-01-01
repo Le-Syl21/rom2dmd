@@ -4,3 +4,11 @@
 *.rom
 *.bin
 /out
+__pycache__/
+/tools/colourise/serum/libserum3/
+/tools/colourise/serum/deps/
+/tools/colourise/serum/proof/
+/tools/colourise/serum/proof.log
+/tools/colourise/serum/crom2cromc
+/tools/colourise/serum/serum_check
+/tools/colourise/serum/*_nodelay

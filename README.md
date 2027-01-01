@@ -104,6 +104,13 @@ names to do that. They come from the game database of
 needs in `src/wpc/games.txt`. Games that are not in it are
 scanned from attract mode. Stern Spike and other boards are not supported.
 
+## Colour (experimental)
+
+[docs/colourising.md](docs/colourising.md) describes a chain that colours the extracted
+scenes with an image model and writes the Serum file Visual Pinball X 10.9 loads. Its tools
+are in `tools/colourise`. It has been run to the end on one game, and it does not colour the
+pages a game fills in while it runs (scores).
+
 ## Your ROMs only
 
 rom2dmd is an extractor. Run it only on ROM sets you own. The pictures it extracts belong

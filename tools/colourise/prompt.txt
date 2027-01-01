@@ -1,0 +1,12 @@
+This image is a sheet of {N} frames from the dot-matrix display of the pinball machine {GAME}, laid out in a grid of {COLS} columns and up to {ROWS} rows, read row by row; unused cells are black. Each frame is {W}x{H} dots, each dot drawn as a {ZOOM}x{ZOOM} pixel block. The frames are monochrome with {LEVELS} brightness levels; photos are dithered. They come from one or several animations of the game.
+
+Colourise the sheet the way a professional pinball DMD colourisation artist would.
+
+Strict rules:
+- Keep every pixel exactly where it is. Do not redraw, smooth, blur, move, add or remove anything. Keep the dithering, the hard pixel edges, the exact size and the grid: every frame stays in its cell.
+- Only give colours. Understand what each thing is and give it its natural, saturated colour.
+- The same thing must have exactly the same colour in every frame where it appears.
+- Pure black background stays black. Empty cells stay black.
+
+Colours of this game, to use everywhere:
+{COLOURS}
