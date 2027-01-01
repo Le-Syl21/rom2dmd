@@ -215,9 +215,9 @@ checksum = "a09200a5a503bfde1b416557dd6972c76331684b07570da2313ec35256d4a031"
 
 [[package]]
 name = "mc6809-core"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4be94c9f7664477aea20d086f6e82438f7de3314b6249755781eef4c03d48255"
+checksum = "20a8c554bdb26b56b76dcf62eb03a47a8467901a0f7f47c34cd606f29837cc34"
 
 [[package]]
 name = "memchr"
