@@ -450,6 +450,21 @@ impl Memory for Bus {
         }
     }
 
+    fn peek(&self, addr: u16) -> u8 {
+        if let Some(&(_, v)) = self.patches.iter().find(|p| p.0 == addr) {
+            return v;
+        }
+        let a = addr as usize;
+        match addr {
+            0x0000..=0x2fff | 0x3c00..=0x3faf => self.ram[a],
+            // hardware registers: reading one acts on the board, so there is nothing to
+            // look at without touching it
+            0x3000..=0x3fff => 0,
+            0x4000..=0x7fff => self.rom_banked(a - 0x4000),
+            _ => self.rom_fixed(a - 0x8000),
+        }
+    }
+
     fn write(&mut self, addr: u16, val: u8) {
         match addr {
             0x0000..=0x2fff | 0x3c00..=0x3faf => {

@@ -27,6 +27,9 @@ impl Memory for Ram {
     fn read(&mut self, a: u16) -> u8 {
         self.m[a as usize]
     }
+    fn peek(&self, a: u16) -> u8 {
+        self.m[a as usize]
+    }
     fn write(&mut self, a: u16, v: u8) {
         self.w.push((a, v));
         self.m[a as usize] = v;

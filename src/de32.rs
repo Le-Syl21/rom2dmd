@@ -83,6 +83,25 @@ impl Memory for Bus {
         }
     }
 
+    fn peek(&self, addr: u16) -> u8 {
+        let a = addr as usize;
+        match a {
+            0x0000..=0x1fff => self.sram[a],
+            0x2000..=0x2fff => self.ram[self.ram_bank * 0x1000 + (a - 0x2000)],
+            // the command latch as it stands: looking at it does not take the byte
+            0x3000..=0x3fff => match a & 3 {
+                1 => self.crtc[(self.crtc_addr & 31) as usize],
+                2 | 3 => self.cmd,
+                _ => 0,
+            },
+            0x4000..=0x7fff => self.rom_byte(self.rom_bank * 0x4000 + (a - 0x4000)),
+            _ => {
+                let base = self.rom.len() - 0x8000;
+                self.rom_byte(base + (a - 0x8000))
+            }
+        }
+    }
+
     fn write(&mut self, addr: u16, val: u8) {
         let a = addr as usize;
         match a {

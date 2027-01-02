@@ -187,8 +187,8 @@ Those figures were measured with the export of rom2dmd 0.2.0. Since then, for th
 and Sega sets whose zip also holds the main board's ROMs, rom2dmd runs the attract mode
 itself and exports its pages (`scene_1000` and up, see the
 [README](../README.md#data-east-and-sega-what-the-main-board-adds)). On the same Baywatch
-dump (five and a half minutes), the pictures of the new export alone are 97.6 % of the time
-on screen, against 49.7 % before; the rest is the random pattern again. The dump step stays
+dump (five and a half minutes), the pictures of the new export alone are 571 of the 572
+pictures shown, 100.0 % of the time on screen, against 49.7 % before. The dump step stays
 useful for the other families and for what a game in progress shows. The colour file of
 this guide was made before that change and was not made again.
 
