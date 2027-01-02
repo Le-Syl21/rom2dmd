@@ -20,7 +20,7 @@ members = [".", "cli"]
 export = ["dep:png", "dep:gif"]
 
 [dependencies]
-mc6809-core = "0.4.0"
+mc6809-core = "0.5.0"
 zilog_z80 = "1.2.0"
 m68k = "0.20.0"
 mos6502 = "0.10.1"
