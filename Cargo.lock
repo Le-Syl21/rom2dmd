@@ -203,9 +203,9 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "m68k"
-version = "0.18.4"
+version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bf6e97d26f51fa4d2f8b19cf9bcfe62f6f6e32cd6cc8bfcde1fe5710fa36ed98"
+checksum = "6c1080854de5f558043831bd930b150e7fb71e04faa4362760b5509e3351b088"
 
 [[package]]
 name = "mc6801-core"
